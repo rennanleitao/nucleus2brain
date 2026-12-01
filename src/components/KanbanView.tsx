@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { TaskCard } from "@/components/TaskCard";
-import { CheckSquare, AlertTriangle, Inbox, CalendarDays } from "lucide-react";
+import { CheckSquare, AlertTriangle, Inbox, CalendarDays, History } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { getBrtToday, addDaysBrt } from "@/lib/timezone";
 
@@ -41,15 +41,19 @@ export function KanbanView({
 
     const active = tasks.filter(t => t.status !== "completed" && t.status !== "cancelled");
 
-    const overdue: any[] = [];
+    const yesterday = addDaysBrt(today, -1);
+    const yesterdayTasks: any[] = [];
+    const earlierTasks: any[] = [];
     const backlog: any[] = [];
     const upcoming: any[] = [];
 
     for (const t of active) {
       if (!t.due_date) {
         backlog.push(t);
+      } else if (t.due_date === yesterday) {
+        yesterdayTasks.push(t);
       } else if (t.due_date < today) {
-        overdue.push(t);
+        earlierTasks.push(t);
       } else if (t.due_date <= endStr) {
         upcoming.push(t);
       } else {
@@ -66,16 +70,26 @@ export function KanbanView({
       return a.due_date.localeCompare(b.due_date);
     };
 
-    overdue.sort(sortByDate);
+    yesterdayTasks.sort(sortByDate);
+    earlierTasks.sort(sortByDate);
     upcoming.sort(sortByDate);
 
     return [
       {
-        key: "overdue",
-        label: "Atrasadas",
+        key: "yesterday",
+        label: "Ontem",
         icon: AlertTriangle,
-        tasks: overdue,
+        tasks: yesterdayTasks,
         color: "text-destructive",
+        borderColor: "border-border/60",
+        bgColor: "bg-background",
+      },
+      {
+        key: "earlier",
+        label: "Anteriores",
+        icon: History,
+        tasks: earlierTasks,
+        color: "text-muted-foreground",
         borderColor: "border-border/60",
         bgColor: "bg-background",
       },

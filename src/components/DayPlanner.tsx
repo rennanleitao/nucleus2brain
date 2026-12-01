@@ -15,7 +15,7 @@ import { AISchedulePreviewDialog } from "@/components/AISchedulePreviewDialog";
 import { supabase } from "@/integrations/supabase/client";
 import type { CalendarItem, GoogleEvent } from "@/components/calendar/types";
 import { format, isSameDay } from "date-fns";
-import { getBrtToday, getBrtTomorrow } from "@/lib/timezone";
+import { addDaysBrt, getBrtToday, getBrtTomorrow } from "@/lib/timezone";
 import {
   TASK_EXECUTION_COMPLEXITIES,
   taskExecutionComplexityLabels,
@@ -117,6 +117,7 @@ export function DayPlanner({
 
   const today = getBrtToday();
   const tomorrow = getBrtTomorrow();
+  const yesterday = addDaysBrt(today, -1);
 
   const todayTasks = useMemo(() => {
     return tasks
@@ -157,6 +158,16 @@ export function DayPlanner({
       .filter(t => t.status !== "completed" && t.status !== "cancelled" && t.due_date && t.due_date < today)
       .sort((a, b) => (b.due_date || "").localeCompare(a.due_date || ""));
   }, [tasks, today]);
+
+  // Overdue is shown as two groups: yesterday and everything before it.
+  const yesterdayTasks = useMemo(
+    () => overdueTasks.filter(t => t.due_date === yesterday),
+    [overdueTasks, yesterday],
+  );
+  const earlierTasks = useMemo(
+    () => overdueTasks.filter(t => t.due_date !== yesterday),
+    [overdueTasks, yesterday],
+  );
 
   // Combined list: today's tasks first, then overdue (least → most overdue).
   const dayTasks = useMemo(() => [...todayTasks, ...overdueTasks], [todayTasks, overdueTasks]);
@@ -1023,7 +1034,8 @@ export function DayPlanner({
                 tasks: arr.filter(t => (t.execution_complexity || "medium") === level),
               })).filter(sg => sg.tasks.length > 0);
             return [
-              { label: "Atrasadas", tasks: overdueTasks, variant: "date" as const, tone: "overdue" as const, subgroups: buildSubgroups(overdueTasks) },
+              { label: "Ontem", tasks: yesterdayTasks, variant: "date" as const, tone: "overdue" as const, subgroups: buildSubgroups(yesterdayTasks) },
+              { label: "Anteriores", tasks: earlierTasks, variant: "date" as const, tone: "overdue" as const, subgroups: buildSubgroups(earlierTasks) },
               { label: "Hoje", tasks: todayTasks, variant: "date" as const, tone: "today" as const, subgroups: buildSubgroups(todayTasks) },
               { label: "Amanhã", tasks: tomorrowTasks, variant: "date" as const, tone: "default" as const, subgroups: buildSubgroups(tomorrowTasks) },
             ];

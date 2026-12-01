@@ -13,6 +13,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { TasksByOwnerView } from "@/components/TasksByOwnerView";
 import { Button } from "@/components/ui/button";
 import { buildTaskThemeBuckets, shouldRenderTaskGroups, taskMatchesThemeBucket } from "@/lib/taskThemes";
+import { DATE_BUCKET_LABELS, DATE_BUCKET_ORDER, dateBucketFor, type DateBucket } from "@/lib/taskDates";
+import { addDaysBrt, getBrtToday } from "@/lib/timezone";
 import { VoiceTaskDialog } from "@/components/VoiceTaskDialog";
 import { QuickAddTaskBar } from "@/components/QuickAddTaskBar";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -322,39 +324,21 @@ export default function Tasks() {
     });
 
     if (groupBy === "date") {
-      const now = new Date();
-      const brt = new Date(now.toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
-      const today = brt.toISOString().split("T")[0];
-      const tomorrow = new Date(brt);
-      tomorrow.setDate(tomorrow.getDate() + 1);
-      const tomorrowStr = tomorrow.toISOString().split("T")[0];
-      const endOfWeek = new Date(brt);
-      endOfWeek.setDate(endOfWeek.getDate() + 6);
-      const weekStr = endOfWeek.toISOString().split("T")[0];
-
-      const overdue: any[] = [];
-      const todayTasks: any[] = [];
-      const tomorrowTasks: any[] = [];
-      const thisWeek: any[] = [];
-      const later: any[] = [];
-      const noDate: any[] = [];
-
-      for (const t of filtered) {
-        if (!t.due_date) { noDate.push(t); }
-        else if (t.due_date < today && t.status !== "completed") { overdue.push(t); }
-        else if (t.due_date === today) { todayTasks.push(t); }
-        else if (t.due_date === tomorrowStr) { tomorrowTasks.push(t); }
-        else if (t.due_date <= weekStr) { thisWeek.push(t); }
-        else { later.push(t); }
-      }
+      const today = getBrtToday();
+      const buckets = {} as Record<DateBucket, any[]>;
+      for (const key of DATE_BUCKET_ORDER) buckets[key] = [];
+      for (const t of filtered) buckets[dateBucketFor(t.due_date, t.status, today)].push(t);
 
       const dateGroups: { key: string; label: string; tasks: any[] }[] = [];
-      if (overdue.length) dateGroups.push({ key: "overdue", label: "Atrasadas", tasks: sortByDate(overdue) });
-      if (todayTasks.length) dateGroups.push({ key: "today", label: "Hoje", tasks: sortByDate(todayTasks) });
-      if (tomorrowTasks.length) dateGroups.push({ key: "tomorrow", label: "Amanhã", tasks: sortByDate(tomorrowTasks) });
-      if (thisWeek.length) dateGroups.push({ key: "week", label: "Esta semana", tasks: sortByDate(thisWeek) });
-      if (later.length) dateGroups.push({ key: "later", label: "Mais tarde", tasks: sortByDate(later) });
-      if (noDate.length) dateGroups.push({ key: "nodate", label: "Sem data", tasks: noDate });
+      for (const key of DATE_BUCKET_ORDER) {
+        const inBucket = buckets[key];
+        if (!inBucket.length) continue;
+        dateGroups.push({
+          key,
+          label: DATE_BUCKET_LABELS[key],
+          tasks: key === "nodate" ? inBucket : sortByDate(inBucket),
+        });
+      }
 
       return { type: "date" as const, dateGroups };
     }
@@ -635,21 +619,18 @@ export default function Tasks() {
       return Array.from(seen.values()).sort((a, b) => a.sortOrder - b.sortOrder || a.label.localeCompare(b.label));
     }
     if (dim === "date") {
-      const now = new Date();
-      const brt = new Date(now.toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
-      const today = brt.toISOString().split("T")[0];
-      const tmr = new Date(brt); tmr.setDate(tmr.getDate() + 1);
-      const tmrStr = tmr.toISOString().split("T")[0];
-      const wk = new Date(brt); wk.setDate(wk.getDate() + 6);
-      const wkStr = wk.toISOString().split("T")[0];
-      return [
-        { key: "overdue", label: "Atrasadas", patch: {}, sortOrder: 0 },
-        { key: "today", label: "Hoje", patch: { due_date: today }, sortOrder: 1 },
-        { key: "tomorrow", label: "Amanhã", patch: { due_date: tmrStr }, sortOrder: 2 },
-        { key: "week", label: "Esta semana", patch: {}, sortOrder: 3 },
-        { key: "later", label: "Mais tarde", patch: {}, sortOrder: 4 },
-        { key: "nodate", label: "Sem data", patch: { due_date: null }, sortOrder: 5 },
-      ];
+      const today = getBrtToday();
+      return DATE_BUCKET_ORDER.map((key, idx) => ({
+        key,
+        label: DATE_BUCKET_LABELS[key],
+        patch:
+          key === "today" ? { due_date: today }
+          : key === "yesterday" ? { due_date: addDaysBrt(today, -1) }
+          : key === "tomorrow" ? { due_date: addDaysBrt(today, 1) }
+          : key === "nodate" ? { due_date: null }
+          : {},
+        sortOrder: idx,
+      }));
     }
     return [];
   };
@@ -662,23 +643,7 @@ export default function Tasks() {
       const d = t.delegated_to?.trim();
       return bucket.key === "__me__" ? !d : d === bucket.key;
     }
-    if (dim === "date") {
-      const now = new Date();
-      const brt = new Date(now.toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
-      const today = brt.toISOString().split("T")[0];
-      const tmr = new Date(brt); tmr.setDate(tmr.getDate() + 1);
-      const tmrStr = tmr.toISOString().split("T")[0];
-      const wk = new Date(brt); wk.setDate(wk.getDate() + 6);
-      const wkStr = wk.toISOString().split("T")[0];
-      const d = t.due_date;
-      if (!d) return bucket.key === "nodate";
-      if (bucket.key === "overdue") return d < today && t.status !== "completed";
-      if (bucket.key === "today") return d === today;
-      if (bucket.key === "tomorrow") return d === tmrStr;
-      if (bucket.key === "week") return d > tmrStr && d <= wkStr;
-      if (bucket.key === "later") return d > wkStr;
-      return false;
-    }
+    if (dim === "date") return dateBucketFor(t.due_date, t.status, getBrtToday()) === bucket.key;
     return false;
   };
 
