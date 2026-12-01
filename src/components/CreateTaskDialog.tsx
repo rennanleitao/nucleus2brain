@@ -409,7 +409,7 @@ export function CreateTaskDialog({ spaces, onCreated, defaultSpaceId, trigger, e
         trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>
       ) : (
         <DialogTrigger asChild>
-          <Button size="sm" className="gradient-primary text-primary-foreground border-0">
+          <Button size="sm" className="gradient-primary h-9 text-primary-foreground border-0">
             <Plus className="h-4 w-4 mr-1" /> New Task
           </Button>
         </DialogTrigger>

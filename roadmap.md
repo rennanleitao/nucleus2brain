@@ -3,3 +3,4 @@
 - [x] Adicionar agrupamento por Tema e validar regras e fluxo completo.
 - [x] Atividades sem Tema aparecem soltas, sem grupo "Sem Tema", e a lista agrupa por Tema por padrão.
 - [x] Dividir o agrupamento "Atrasadas" em "Ontem" e "Anteriores" na lista, no Kanban e no Day Planner.
+- [x] Limpar a barra de tasks: remover o botão de delegar, microfone sem rótulo e bordas mais suaves.

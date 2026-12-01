@@ -170,8 +170,14 @@ export function VoiceTaskDialog({ spaces, onCreated }: VoiceTaskDialogProps) {
   return (
     <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { resetState(); if (recognitionRef.current) { recognitionRef.current.stop(); recognitionRef.current = null; } } }}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="outline" className="touch-manipulation min-h-[44px]">
-          <Mic className="h-4 w-4 mr-1" /> Voz
+        <Button
+          size="sm"
+          variant="outline"
+          aria-label="Criar task por voz"
+          title="Criar task por voz"
+          className="h-9 w-9 shrink-0 p-0 touch-manipulation"
+        >
+          <Mic className="h-4 w-4" />
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">

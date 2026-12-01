@@ -6,7 +6,7 @@ import { CreateTaskDialog } from "@/components/CreateTaskDialog";
 import { EditTaskDialog } from "@/components/EditTaskDialog";
 import { FollowUpDialog } from "@/components/FollowUpDialog";
 import { CompletionCommentDialog } from "@/components/CompletionCommentDialog";
-import { CheckSquare, Search, SlidersHorizontal, Trash2, Plus, ChevronDown, ChevronRight, LayoutList, Columns3, CalendarCheck, Minimize2, Maximize2, RotateCcw, Trash, Users, UserPlus, Clock, FolderOpen, Gauge, Sparkles, Timer, Eye, Sunrise } from "lucide-react";
+import { CheckSquare, Search, SlidersHorizontal, Trash2, Plus, ChevronDown, ChevronRight, LayoutList, Columns3, CalendarCheck, Minimize2, Maximize2, RotateCcw, Trash, Users, Clock, FolderOpen, Gauge, Sparkles, Timer, Eye, Sunrise } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
 
@@ -765,16 +765,6 @@ export default function Tasks() {
           />
         </div>
         <VoiceTaskDialog spaces={spaces.map(s => ({ id: s.id, name: s.name }))} onCreated={load} />
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => setDelegateOpen(true)}
-          title="Criar task para delegar"
-          className="h-9 w-9 p-0 shrink-0"
-        >
-          <UserPlus className="h-4 w-4" />
-        </Button>
         <CreateTaskDialog spaces={spaces.map(s => ({ id: s.id, name: s.name }))} onCreated={load} />
         <CreateTaskDialog
           spaces={spaces.map(s => ({ id: s.id, name: s.name }))}
@@ -807,7 +797,7 @@ export default function Tasks() {
               <button
                 type="button"
                 title="Mostrar/ocultar abas"
-                className="flex items-center justify-center h-10 sm:h-9 w-9 rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors flex-shrink-0"
+                className="flex items-center justify-center h-10 sm:h-9 w-9 rounded-md border border-border/60 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors flex-shrink-0"
               >
                 <Eye className="h-4 w-4" />
               </button>
@@ -842,10 +832,9 @@ export default function Tasks() {
 
       {filter !== "deleted" && (
         <div className="flex items-center gap-2 flex-wrap">
-          <SlidersHorizontal className="h-4 w-4 text-muted-foreground flex-shrink-0 hidden sm:block" />
           {filter === "planner" ? (
             <>
-              <div className="flex items-center border border-border rounded-md overflow-hidden">
+              <div className="flex items-center border border-border/60 rounded-md overflow-hidden">
                 <button onClick={() => setPlannerView("list")} title="Lista"
                   className={`p-2 h-10 sm:h-8 transition-colors ${plannerView === "list" ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:bg-muted"}`}>
                   <LayoutList className="h-4 w-4" />
@@ -889,7 +878,7 @@ export default function Tasks() {
                   <button
                     type="button"
                     title="Mostrar/ocultar visões"
-                    className="flex items-center justify-center h-10 sm:h-8 w-9 rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors flex-shrink-0"
+                    className="flex items-center justify-center h-10 sm:h-8 w-9 rounded-md border border-border/60 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors flex-shrink-0"
                   >
                     <Eye className="h-4 w-4" />
                   </button>
@@ -922,7 +911,7 @@ export default function Tasks() {
                   <button
                     type="button"
                     title="Agrupar por (múltiplo, cumulativo)"
-                    className={`flex items-center gap-1.5 px-2.5 h-10 sm:h-8 text-small rounded-md border transition-colors ${listDimensions.length > 0 ? "bg-primary/10 text-primary border-primary/40" : "bg-background text-muted-foreground border-border hover:bg-muted"}`}
+                    className={`flex items-center gap-1.5 px-2.5 h-10 sm:h-8 text-small rounded-md border transition-colors ${listDimensions.length > 0 ? "bg-primary/10 text-primary border-primary/40" : "bg-background text-muted-foreground border-border/60 hover:bg-muted"}`}
                   >
                     <SlidersHorizontal className="h-3.5 w-3.5" />
                     <span className="hidden sm:inline">
@@ -982,7 +971,7 @@ export default function Tasks() {
               <button
                 onClick={handleToggleAllCompact}
                 title={allCompact ? "Expandir todas" : "Recolher todas"}
-                className={`flex items-center gap-1.5 px-2.5 h-10 sm:h-8 text-small rounded-md border transition-colors ${allCompact ? "bg-primary text-primary-foreground border-primary" : "bg-background text-muted-foreground border-border hover:bg-muted"}`}
+                className={`flex items-center gap-1.5 px-2.5 h-10 sm:h-8 text-small rounded-md border transition-colors ${allCompact ? "bg-primary text-primary-foreground border-primary" : "bg-background text-muted-foreground border-border/60 hover:bg-muted"}`}
               >
                 {allCompact ? <Maximize2 className="h-3.5 w-3.5" /> : <Minimize2 className="h-3.5 w-3.5" />}
                 <span className="hidden sm:inline">{allCompact ? "Expandir" : "Recolher"}</span>
@@ -992,7 +981,7 @@ export default function Tasks() {
             </>
           ) : (
             <>
-              <div className="flex items-center border border-border rounded-md overflow-hidden">
+              <div className="flex items-center border border-border/60 rounded-md overflow-hidden">
                 <button
                   onClick={() => setViewMode("list")}
                   className={`p-2 h-10 sm:h-8 transition-colors ${viewMode === "list" ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:bg-muted"}`}
@@ -1048,7 +1037,7 @@ export default function Tasks() {
                       <button
                         type="button"
                         title="Agrupar por (múltiplo, cumulativo)"
-                        className={`flex items-center gap-1.5 px-2.5 h-10 sm:h-8 text-small rounded-md border transition-colors ${listDimensions.length > 0 ? "bg-primary/10 text-primary border-primary/40" : "bg-background text-muted-foreground border-border hover:bg-muted"}`}
+                        className={`flex items-center gap-1.5 px-2.5 h-10 sm:h-8 text-small rounded-md border transition-colors ${listDimensions.length > 0 ? "bg-primary/10 text-primary border-primary/40" : "bg-background text-muted-foreground border-border/60 hover:bg-muted"}`}
                       >
                         <SlidersHorizontal className="h-3.5 w-3.5" />
                         <span className="hidden sm:inline">
@@ -1101,7 +1090,7 @@ export default function Tasks() {
               )}
               <button
                 onClick={handleToggleAllCompact}
-                className={`flex items-center gap-1.5 px-2.5 h-10 sm:h-8 text-small rounded-md border transition-colors touch-manipulation ${allCompact ? "bg-primary text-primary-foreground border-primary" : "bg-background text-muted-foreground border-border hover:bg-muted"}`}
+                className={`flex items-center gap-1.5 px-2.5 h-10 sm:h-8 text-small rounded-md border transition-colors touch-manipulation ${allCompact ? "bg-primary text-primary-foreground border-primary" : "bg-background text-muted-foreground border-border/60 hover:bg-muted"}`}
                 title={allCompact ? "Expandir todas" : "Recolher todas"}
               >
                 {allCompact ? <Maximize2 className="h-3.5 w-3.5" /> : <Minimize2 className="h-3.5 w-3.5" />}

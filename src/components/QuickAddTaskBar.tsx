@@ -87,7 +87,7 @@ export function QuickAddTaskBar({ spaces, onCreated, onOpenFull }: Props) {
   const hasContent = title.trim().length > 0;
 
   return (
-    <div className="rounded-xl border border-border bg-card px-2.5 py-2">
+    <div className="rounded-xl border border-border/60 bg-card px-2.5 py-2">
       <div className="flex items-center gap-2">
         <button
           type="button"
