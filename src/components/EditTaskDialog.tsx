@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Bell, Tag, X, Search, ChevronDown, Plus, CheckCircle2, Circle, CalendarDays, Link2, LinkIcon, ExternalLink, Sparkles, Loader2, AlertTriangle, Check, Repeat, UserPlus, Send } from "lucide-react";
 import { DelegateCommDialog } from "@/components/DelegateCommDialog";
 import { TaskThemePicker } from "@/components/TaskThemePicker";
+import { TaskNotePicker } from "@/components/TaskNotePicker";
 import { generateNextRecurrence } from "@/lib/api";
 import { LinkTaskDialog } from "@/components/LinkTaskDialog";
 import { Badge } from "@/components/ui/badge";
@@ -84,6 +85,7 @@ interface EditTaskDialogProps {
     recurrence?: "daily" | "weekly" | "monthly" | "yearly" | null;
     delegated_to?: string | null;
     themes?: string[];
+    note_id?: string | null;
   };
   spaces: { id: string; name: string }[];
   open: boolean;
@@ -101,6 +103,7 @@ export function EditTaskDialog({ task, spaces, open, onOpenChange, onUpdated }: 
   const [dueDate, setDueDate] = useState(task.due_date || "");
   const [spaceId, setSpaceId] = useState(task.space_id || "");
   const [themes, setThemes] = useState<string[]>(task.themes || []);
+  const [noteId, setNoteId] = useState(task.note_id || "");
   const changeSpace = (id: string) => { if (id !== spaceId) setThemes([]); setSpaceId(id); };
   const [tag, setTag] = useState(task.tag || "");
   const [tagInput, setTagInput] = useState("");
@@ -308,6 +311,7 @@ export function EditTaskDialog({ task, spaces, open, onOpenChange, onUpdated }: 
         due_date: dueDate || null,
         space_id: spaceId || null,
         themes,
+        note_id: noteId || null,
         completed_at: status === "completed" ? new Date().toISOString() : null,
         tag: tag || null,
         estimated_minutes: estimatedMinutes ? parseInt(estimatedMinutes) : null,
@@ -524,6 +528,8 @@ export function EditTaskDialog({ task, spaces, open, onOpenChange, onUpdated }: 
           </div>
 
           <TaskThemePicker spaceId={spaceId} value={themes} onChange={setThemes} />
+
+          <TaskNotePicker spaceId={spaceId} value={noteId} onChange={setNoteId} />
 
           {/* Recurrence (optional) */}
           <div className="field-section">

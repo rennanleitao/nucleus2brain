@@ -8,12 +8,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { updateTask, createNote, updateNote, fetchNotesBySpace, fetchNotes } from "@/lib/api";
 import { toast } from "sonner";
 import { MessageSquare, FilePlus, FileText } from "lucide-react";
+import { recordTaskCompletion } from "@/lib/taskCompletionLog";
 
 interface CompletionCommentDialogProps {
   task: {
     id: string;
     title: string;
     space_id?: string | null;
+    note_id?: string | null;
   };
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -45,7 +47,8 @@ export function CompletionCommentDialog({ task, open, onOpenChange, onDone }: Co
     }
   }, [open, task.space_id]);
 
-  const handleSkip = () => {
+  const handleSkip = async () => {
+    try { await recordTaskCompletion(task, null); } catch { /* ignore */ }
     onOpenChange(false);
     onDone();
   };
@@ -57,9 +60,10 @@ export function CompletionCommentDialog({ task, open, onOpenChange, onDone }: Co
     }
     setLoading(true);
     try {
+      await recordTaskCompletion(task, comment.trim());
       if (destination === "task") {
         await updateTask(task.id, { completion_note: comment.trim() } as any);
-        toast.success("Comentário salvo na atividade");
+        toast.success(task.note_id ? "Anotação registrada na nota e no Space" : "Comentário salvo na atividade");
       } else if (destination === "new_note") {
         const completedDate = new Date().toLocaleDateString("pt-BR");
         const noteContent = `<p><em>📌 Nota criada pela atividade "${task.title}" em ${completedDate}</em></p><hr/><p>${comment.trim().replace(/\n/g, "<br/>")}</p>`;
@@ -99,6 +103,9 @@ export function CompletionCommentDialog({ task, open, onOpenChange, onDone }: Co
             Comentário de conclusão
           </DialogTitle>
         </DialogHeader>
+        {task.note_id && (
+          <p className="text-micro text-muted-foreground">A conclusão será registrada na nota vinculada{task.space_id ? " e na timeline do Space" : ""}. A anotação é opcional.</p>
+        )}
         <p className="text-micro text-muted-foreground">
           Adicione um comentário sobre a conclusão de "<span className="font-medium text-foreground">{task.title}</span>"
         </p>
@@ -119,7 +126,7 @@ export function CompletionCommentDialog({ task, open, onOpenChange, onDone }: Co
                 <RadioGroupItem value="task" id="dest-task" />
                 <Label htmlFor="dest-task" className="flex items-center gap-2 cursor-pointer flex-1 text-sm">
                   <MessageSquare className="h-4 w-4 text-muted-foreground" />
-                  Apenas na atividade
+                  {task.note_id ? "Na nota vinculada e na atividade" : "Apenas na atividade"}
                 </Label>
               </div>
               <div className="flex items-center gap-2 p-2 rounded-lg border border-border hover:bg-muted/50 transition-colors">
