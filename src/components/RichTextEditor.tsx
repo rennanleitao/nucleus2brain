@@ -165,6 +165,11 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
     })
   );
 
+  // Which input started the latest interaction. Mouse-only fallbacks must
+  // never run on touch: on iOS/Android they fight the native caret and leave
+  // the editor in a state where taps stop moving the cursor.
+  const lastPointerTypeRef = useRef<string>("mouse");
+
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
@@ -265,8 +270,19 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
       // Click-and-drag text selection fallback: some node views / list
       // structures swallow the native drag, leaving the selection collapsed.
       handleDOMEvents: {
+        pointerdown: (_view, event) => {
+          lastPointerTypeRef.current = (event as PointerEvent).pointerType || "mouse";
+          return false;
+        },
+        touchstart: () => {
+          lastPointerTypeRef.current = "touch";
+          return false;
+        },
         mousedown: (view, event) => {
           const mouseEvent = event as MouseEvent;
+          // Touch devices emit a synthetic mousedown after the tap; let the
+          // native mobile caret placement work untouched.
+          if (lastPointerTypeRef.current !== "mouse") return false;
           if (mouseEvent.button !== 0 || mouseEvent.shiftKey) return false;
           const target = mouseEvent.target as HTMLElement | null;
           if (target?.closest("button, input, textarea, select, [draggable='true']")) return false;
@@ -541,6 +557,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
         // Run after the native click handling and never interfere with drag
         // selection or interactive node-view controls.
         if (
+          lastPointerTypeRef.current === "mouse" &&
           event.detail === 1 &&
           !event.shiftKey &&
           !event.altKey &&
@@ -755,6 +772,9 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
 
     const onPointerDown = (e: PointerEvent) => {
       clearDraggable();
+      // Dragging date sections is a mouse gesture; draggable nodes inside a
+      // contenteditable make mobile taps stop placing the caret.
+      if (e.pointerType !== "mouse") return;
       const heading = findHeading(e.target);
       if (!heading) return;
       const rect = heading.getBoundingClientRect();
