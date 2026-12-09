@@ -32,6 +32,7 @@ import Studies from "./pages/Studies";
 import MeetingCopilot from "./pages/MeetingCopilot";
 import MeetingsHome from "./pages/MeetingsHome";
 import Emails from "./pages/Emails";
+import Home from "./pages/Home";
 
 
 const queryClient = new QueryClient();
@@ -67,6 +68,7 @@ function AppRoutes() {
     <AppLayout>
       <Routes>
         <Route path="/" element={<DefaultLandingRedirect />} />
+        <Route path="/inicio" element={<Home />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/spaces" element={<Spaces />} />
         <Route path="/spaces/:id" element={<SpaceDetail />} />

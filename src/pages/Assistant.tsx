@@ -97,7 +97,7 @@ const QUICK_ACTIONS = [
   { id: "reschedule", icon: RefreshCw, label: "Reprogramar", prompt: "Sugira uma reprogramação inteligente das tarefas que não caberão hoje, distribuindo pelos próximos dias conforme prioridade e prazo." },
 ];
 
-export default function Assistant() {
+export default function Assistant({ embedded = false }: { embedded?: boolean } = {}) {
   const { user } = useAuth();
   const [messages, setMessages] = useState<Message[]>([
     { id: "1", role: "assistant", content: "Olá! Sou Helena, sua assistente executiva. Escolha uma ação rápida abaixo ou me diga o que precisa." },
@@ -360,7 +360,7 @@ export default function Assistant() {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-3.5rem)]">
+    <div className={embedded ? "flex flex-col h-full" : "flex flex-col h-[calc(100vh-3.5rem)]"}>
       <div className="p-4 border-b border-border">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>

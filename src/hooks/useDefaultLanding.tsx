@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 
-const STORAGE_KEY = "default_landing_route_v1";
+const STORAGE_KEY = "default_landing_route_v2";
 const EVENT_NAME = "default-landing-route-changed";
-export const DEFAULT_LANDING_FALLBACK = "/tasks";
+export const DEFAULT_LANDING_FALLBACK = "/inicio";
 
 export const LANDING_OPTIONS = [
+  { value: "/inicio", label: "Início" },
   { value: "/tasks", label: "Tasks" },
-  { value: "/assistant", label: "Helena" },
   { value: "/dashboard", label: "Dashboard" },
   { value: "/spaces", label: "Spaces" },
   { value: "/notes", label: "Notes" },

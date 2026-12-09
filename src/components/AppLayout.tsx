@@ -4,6 +4,7 @@ import { AppSidebar } from "@/components/AppSidebar";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { FocusCheckInDialog } from "@/components/FocusCheckInDialog";
 import { Search } from "lucide-react";
+import { HelenaBubble } from "@/components/HelenaBubble";
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -35,6 +36,7 @@ export function AppLayout({ children }: AppLayoutProps) {
       </div>
       <GlobalSearch />
       <FocusCheckInDialog />
+      <HelenaBubble />
     </SidebarProvider>
   );
 }
