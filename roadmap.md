@@ -6,3 +6,4 @@
 - [x] Limpar a barra de tasks: remover o botão de delegar, microfone sem rótulo e bordas mais suaves.
 - [x] Vincular nota à atividade e registrar a conclusão (com anotação opcional) na nota e na timeline do Space.
 - [x] Tela inicial com 3 cards (Spaces, Notas, Tasks) e Helena como bolinha flutuante.
+- [x] Notas ordenadas pela última editada; atalhos Anotar e Task rápida nos cards da tela inicial.

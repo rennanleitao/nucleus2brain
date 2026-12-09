@@ -205,6 +205,14 @@ export default function Notes() {
     return () => window.clearInterval(interval);
   }, [recordingAudio, recordingStartedAt]);
 
+  const quickHandledRef = useRef(false);
+  useEffect(() => {
+    if (searchParams.get("quick") !== "new" || quickHandledRef.current || loading) return;
+    quickHandledRef.current = true;
+    setSearchParams({}, { replace: true });
+    void handleCreateNote();
+  }, [searchParams, loading]);
+
   useEffect(() => {
     const noteId = searchParams.get("note");
     if (noteId && notes.length > 0 && !selectedNote) {
@@ -285,6 +293,10 @@ export default function Notes() {
     }
     const orphan = bySpace.get(NO_SPACE_KEY);
     if (orphan?.length) groups.push({ key: NO_SPACE_KEY, label: "Sem space", notes: orphan });
+    // Most recently edited first: notes inside each group and the groups themselves.
+    const ts = (n: any) => new Date(n.updated_at || n.created_at || 0).getTime();
+    groups.forEach(g => g.notes.sort((x, y) => ts(y) - ts(x)));
+    groups.sort((x, y) => ts(y.notes[0]) - ts(x.notes[0]));
     return groups;
   }, [filteredNotes, spaces]);
 
