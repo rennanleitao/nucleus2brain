@@ -4,7 +4,7 @@ import { fetchNotes, fetchSpaces, createNote, updateNote, deleteNote, createTask
 import { SwipeToDeleteRow } from "@/components/notes/SwipeToDeleteRow";
 import { AskNotesDialog } from "@/components/notes/AskNotesDialog";
 import { searchNote } from "@/lib/noteSearch";
-import { confirmDialog } from "@/components/ui/dialog-service";
+import { confirmDialog, promptDialog } from "@/components/ui/dialog-service";
 import { getBrtToday } from "@/lib/timezone";
 import { supabase } from "@/integrations/supabase/client";
 import { getEdgeFunctionErrorMessage } from "@/lib/edgeFunctionErrors";
@@ -858,6 +858,15 @@ export default function Notes() {
                             <li key={note.id}>
                               <SwipeToDeleteRow
                                 ariaLabel={`Excluir nota ${note.title}`}
+                                onRename={async () => {
+                                  const next = await promptDialog({ title: "Renomear nota", defaultValue: note.title, confirmLabel: "Salvar", required: true });
+                                  if (!next?.trim() || next.trim() === note.title) return;
+                                  try {
+                                    await updateNote(note.id, { title: next.trim() });
+                                    if (selectedNote?.id === note.id) setEditTitle(next.trim());
+                                    await load();
+                                  } catch (err: any) { toast.error(err.message); }
+                                }}
                                 onDelete={async () => {
                                   if (await confirmDialog({ title: "Excluir nota", description: `Excluir a nota "${note.title}"?`, destructive: true, confirmLabel: "Excluir" })) {
                                     handleDelete(note.id);
@@ -951,12 +960,15 @@ export default function Notes() {
                       <PanelLeftOpen className="h-4 w-4" />
                     </Button>
                   )}
-                  <input
-                    type="text" value={editTitle}
-                    onChange={e => { setEditTitle(e.target.value); setDirty(true); }}
-                    className={`flex-1 ${isMobile ? "text-[16px]" : "text-[22px]"} font-semibold leading-tight tracking-tight bg-transparent outline-none placeholder:text-muted-foreground/60 min-w-0`}
-                    placeholder="Título da nota"
-                  />
+                  {!isMobile && (
+                    <input
+                      type="text" value={editTitle}
+                      onChange={e => { setEditTitle(e.target.value); setDirty(true); }}
+                      className="flex-1 text-[22px] font-semibold leading-tight tracking-tight bg-transparent outline-none placeholder:text-muted-foreground/60 min-w-0"
+                      placeholder="Título da nota"
+                    />
+                  )}
+                  {isMobile && <div className="flex-1" />}
 
                   <div className="flex items-center gap-1.5 flex-shrink-0">
                     <Button
@@ -1113,6 +1125,16 @@ export default function Notes() {
                     />
                   </div>
                 </div>
+                {isMobile && (
+                  <input
+                    type="text" value={editTitle}
+                    onChange={e => { setEditTitle(e.target.value); setDirty(true); }}
+                    className="w-full text-[20px] font-semibold leading-tight tracking-tight bg-transparent outline-none placeholder:text-muted-foreground/60 py-1"
+                    placeholder="Título da nota"
+                    enterKeyHint="done"
+                    onKeyDown={e => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
+                  />
+                )}
 
                 <div className="flex items-center gap-2 flex-wrap">
                   <Popover open={spacePickerOpen} onOpenChange={open => { setSpacePickerOpen(open); if (!open) setSpaceQuery(""); }}>

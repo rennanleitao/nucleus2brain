@@ -7,3 +7,4 @@
 - [x] Vincular nota à atividade e registrar a conclusão (com anotação opcional) na nota e na timeline do Space.
 - [x] Tela inicial com 3 cards (Spaces, Notas, Tasks) e Helena como bolinha flutuante.
 - [x] Notas ordenadas pela última editada; atalhos Anotar e Task rápida nos cards da tela inicial.
+- [x] Renomear nota fácil (celular), arrastar para o lado mais fluido, tela inicial redesenhada.
