@@ -14,7 +14,7 @@ export const DateHeading = Heading.extend({
           return {
             "data-entry-date": attributes.dataEntryDate,
             id: `entry-${attributes.dataEntryDate}`,
-            class: "note-date-entry",
+            class: "note-date-entry note-date-draggable",
           };
         },
       },

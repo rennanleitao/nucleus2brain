@@ -750,20 +750,10 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
         .forEach((el) => el.removeAttribute("draggable"));
     };
 
-    const markDraggable = () => {
-      root.querySelectorAll<HTMLElement>("h1[data-entry-date], h2[data-entry-date], h3[data-entry-date]")
-        .forEach((el) => {
-          if (!el.classList.contains("note-date-draggable")) el.classList.add("note-date-draggable");
-        });
-    };
-    markDraggable();
-    let scheduled = false;
-    const mo = new MutationObserver(() => {
-      if (scheduled) return;
-      scheduled = true;
-      requestAnimationFrame(() => { scheduled = false; markDraggable(); });
-    });
-    mo.observe(root, { childList: true, subtree: true });
+    // The "note-date-draggable" class comes from DateHeading.renderHTML.
+    // Never add it from outside ProseMirror: PM reverts foreign DOM changes,
+    // which re-triggered an observer here in an endless redraw loop that
+    // broke caret placement (especially on mobile).
 
     const findHeading = (target: EventTarget | null): HTMLElement | null => {
       if (!(target instanceof HTMLElement)) return null;
@@ -836,7 +826,6 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
     root.addEventListener("dragover", onDragOver);
     root.addEventListener("drop", onDrop);
     return () => {
-      mo.disconnect();
       root.removeEventListener("dragstart", onDragStart);
       root.removeEventListener("pointerdown", onPointerDown);
       root.removeEventListener("pointerup", clearDraggable);
