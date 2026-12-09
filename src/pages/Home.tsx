@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { FolderOpen, FileText, CheckSquare, ArrowUpRight, PenLine, Plus, History } from "lucide-react";
+import { FolderOpen, FileText, CheckSquare, ArrowUpRight, PenLine, Plus, History, BookOpen, Search } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { supabase } from "@/integrations/supabase/client";
+import { useQueryClient } from "@tanstack/react-query";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { CreateTaskDialog } from "@/components/CreateTaskDialog";
 import { fetchSpaces, fetchNotes, fetchTasks } from "@/lib/api";
@@ -21,6 +24,34 @@ function greeting() {
 export default function Home() {
   const navigate = useNavigate();
   const [taskOpen, setTaskOpen] = useState(false);
+  const [diaryPickOpen, setDiaryPickOpen] = useState(false);
+  const [diarySearch, setDiarySearch] = useState("");
+  const qc = useQueryClient();
+  const { data: diaryNoteId } = useQuery({
+    queryKey: ["diary-note-id"],
+    queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return null;
+      const { data } = await supabase.from("profiles").select("diary_note_id").eq("user_id", user.id).maybeSingle();
+      return (data as any)?.diary_note_id ?? null;
+    },
+  });
+  const saveDiary = async (id: string) => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    const { error } = await supabase.from("profiles").update({ diary_note_id: id } as any).eq("user_id", user.id);
+    if (error) { toast.error("Não consegui salvar o Diário"); return; }
+    qc.setQueryData(["diary-note-id"], id);
+    setDiaryPickOpen(false);
+    navigate(`/notes?note=${id}`);
+  };
+  const openDiary = () => {
+    const exists = diaryNoteId && (notes as any[]).some(n => n.id === diaryNoteId);
+    if (exists) { navigate(`/notes?note=${diaryNoteId}`); return; }
+    const guess = (notes as any[]).find(n => /di[aá]rio|not[ií]cia/i.test(n.title || ""));
+    if (guess) { saveDiary(guess.id); toast.success(`Diário associado a "${guess.title}"`); return; }
+    setDiaryPickOpen(true);
+  };
   const { data: spaces = [] } = useQuery({ queryKey: ["spaces"], queryFn: fetchSpaces });
   const { data: notes = [] } = useQuery({ queryKey: ["notes"], queryFn: fetchNotes });
   const { data: tasks = [], refetch: refetchTasks } = useQuery({ queryKey: ["tasks"], queryFn: fetchTasks });
@@ -87,6 +118,16 @@ export default function Home() {
                         <History className="h-4 w-4 text-muted-foreground flex-shrink-0" />
                         <span className="truncate">Continuar última nota</span>
                       </button>
+                      <div className="my-1 h-px bg-border/60" />
+                      <button onClick={openDiary} className="w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2.5 text-sm hover:bg-muted text-left">
+                        <BookOpen className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                        <span className="truncate flex-1">Diário</span>
+                      </button>
+                      {diaryNoteId && (
+                        <button onClick={() => setDiaryPickOpen(true)} className="w-full rounded-lg px-2.5 py-1.5 text-[11px] text-muted-foreground hover:bg-muted text-left">
+                          Trocar nota do Diário
+                        </button>
+                      )}
                     </PopoverContent>
                   </Popover>
                 )}
@@ -119,6 +160,23 @@ export default function Home() {
         onExternalOpenChange={setTaskOpen}
         trigger={<span className="hidden" />}
       />
+      <Dialog open={diaryPickOpen} onOpenChange={setDiaryPickOpen}>
+        <DialogContent className="max-w-md rounded-2xl">
+          <DialogHeader><DialogTitle>Qual nota é o seu Diário?</DialogTitle></DialogHeader>
+          <div className="flex items-center gap-2 rounded-lg border border-border/60 px-3 h-10">
+            <Search className="h-4 w-4 text-muted-foreground" />
+            <input autoFocus value={diarySearch} onChange={e => setDiarySearch(e.target.value)} placeholder="Buscar nota" className="flex-1 bg-transparent text-sm outline-none" />
+          </div>
+          <div className="max-h-72 overflow-y-auto -mx-1">
+            {(notes as any[]).filter(n => (n.title || "").toLowerCase().includes(diarySearch.toLowerCase())).slice(0, 50).map(n => (
+              <button key={n.id} onClick={() => saveDiary(n.id)} className={`w-full text-left rounded-lg px-3 py-2.5 text-sm hover:bg-muted truncate ${n.id === diaryNoteId ? "bg-muted" : ""}`}>
+                {n.title || "Sem título"}
+                <span className="ml-2 text-[11px] text-muted-foreground">{new Date(n.created_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}</span>
+              </button>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

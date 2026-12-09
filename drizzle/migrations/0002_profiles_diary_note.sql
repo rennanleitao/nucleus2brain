@@ -1,0 +1,1 @@
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS diary_note_id uuid REFERENCES public.notes(id) ON DELETE SET NULL;

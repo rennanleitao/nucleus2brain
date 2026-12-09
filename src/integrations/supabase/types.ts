@@ -755,6 +755,7 @@ export type Database = {
         Row: {
           avatar_url: string | null
           created_at: string
+          diary_note_id: string | null
           id: string
           name: string | null
           updated_at: string
@@ -764,6 +765,7 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           created_at?: string
+          diary_note_id?: string | null
           id?: string
           name?: string | null
           updated_at?: string
@@ -772,12 +774,21 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           created_at?: string
+          diary_note_id?: string | null
           id?: string
           name?: string | null
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_diary_note_id_fkey"
+            columns: ["diary_note_id"]
+            isOneToOne: false
+            referencedRelation: "notes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       reminders: {
         Row: {

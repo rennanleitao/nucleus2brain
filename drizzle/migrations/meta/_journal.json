@@ -15,6 +15,13 @@
       "when": 1793024819053,
       "tag": "0001_task_themes_by_space",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796811857631,
+      "tag": "0002_profiles_diary_note",
+      "breakpoints": true
     }
   ]
 }
