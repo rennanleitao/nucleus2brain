@@ -116,12 +116,7 @@ export default function Auth() {
         </form>
 
 
-        <p className="text-center text-xs text-muted-foreground">
-          {isLogin ? "Don't have an account?" : "Already have an account?"}{" "}
-          <button onClick={() => setIsLogin(!isLogin)} className="text-primary font-medium hover:underline">
-            {isLogin ? "Sign up" : "Sign in"}
-          </button>
-        </p>
+        
       </div>
     </div>
   );
